@@ -1,10 +1,30 @@
+using HolisticRanching.Services;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-
 builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+
+// Register application services
+builder.Services.AddSingleton<IAnimalService, AnimalService>();
+builder.Services.AddSingleton<IMatingSeasonService, MatingSeasonService>();
+builder.Services.AddSingleton<IBirthService, BirthService>();
+builder.Services.AddSingleton<INoteService, NoteService>();
+builder.Services.AddSingleton<IPhotoService, PhotoService>();
+builder.Services.AddSingleton<IAuthService, AuthService>();
+builder.Services.AddSingleton<IReferenceDataService, ReferenceDataService>();
+
+// Add CORS for development
+builder.Services.AddCors(options =>
+{
+    options.AddDefaultPolicy(policy =>
+    {
+        policy.AllowAnyOrigin()
+              .AllowAnyMethod()
+              .AllowAnyHeader();
+    });
+});
 
 var app = builder.Build();
 
@@ -15,9 +35,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-
+app.UseCors();
 app.UseAuthorization();
-
 app.MapControllers();
 
 app.Run();
